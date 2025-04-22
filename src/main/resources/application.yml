@@ -1,0 +1,54 @@
+server:
+  port: 8082
+spring:
+  kafka:
+    bootstrap-servers: 103.17.140.141:9092
+    topic-log: log
+    topic-mail: mail
+    producer:
+      retries: 3
+      batch-size: 16384
+      buffer-memory: 33554432
+  datasource:
+    url: jdbc:postgresql://192.168.24.101:5432/true_score
+    username: postgres
+    password: Haha123
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://192.168.24.101:8081/realms/contrast
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+    show-sql: true
+  #jackson:
+    #default-property-inclusion: NON_NULL
+  main:
+    allow-circular-references: true
+security:
+  authentication:
+    unsecure:
+      paths: /v1/**, /swagger-ui/**
+  authorization:
+    url: http://192.168.24.101:8081/realms/contrast/protocol/openid-connect/auth
+springdoc:
+  api-docs:
+    path: /swagger-ui/api-docs
+
+keycloak:
+  auth-server-url: http://192.168.24.101:8081
+  token-path: /realms/${keycloak.realm}/protocol/openid-connect/token
+  realm: contrast
+  clientId: contrast
+  clientSecret: uLW1MBZ8qpFLImWnezc2Y99cwuvslGDE
+  grant-type: password
+  max-concurent-sessions: 5
+
+app:
+  email:
+    use-kafka: true
