@@ -2,6 +2,7 @@ package vn.f19.truecaller.service;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.amqp.core.AmqpTemplate;
 import org.springframework.stereotype.Service;
 import vn.f19.truecaller.config.RabbitMQConfig;
@@ -31,7 +32,7 @@ public class ScoreService {
                                 .findFirst()
                                 .orElse(SpamLevel.NORMAL)
                                 .getOtpMethod())
-                .orElse(OtpMethod.SMS);
+                .orElse(this.getDefaultOtpMethod(phone));
         if (score.isEmpty()) {
             Score newScore = new Score(phone);
             repository.save(newScore);
@@ -39,5 +40,17 @@ public class ScoreService {
         amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.ROUTING_KEY,
                 new OtpEvent(phone, requiredOtpMethod));
         return new ResponseDto(requiredOtpMethod);
+    }
+
+    private OtpMethod getDefaultOtpMethod(String phone) {
+        // TODO update logic, fake to test
+        if (StringUtils.isNotBlank(phone)) {
+            if (phone.endsWith("49")) {
+                return OtpMethod.VOICE;
+            } else if (phone.endsWith("53")) {
+                return OtpMethod.SEND_SMS;
+            }
+        }
+        return OtpMethod.SMS;
     }
 }

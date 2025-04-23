@@ -6,10 +6,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.web.client.RestTemplate;
 
 @SpringBootApplication
-public class ContrastApplication {
+public class StartApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(ContrastApplication.class, args);
+		SpringApplication.run(StartApplication.class, args);
 	}
 
 	@Bean
