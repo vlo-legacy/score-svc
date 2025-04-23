@@ -25,10 +25,10 @@ public class Score extends Audit {
     @Column(name = "phone", nullable = false, updatable = false, length = 12)
     private String phone;
 
-    private OtpMethod otpMethod;
+    private double score = 100;
+    private int level = 0;
 
-    public Score(String phone, OtpMethod requiredOtpMethod) {
+    public Score(String phone) {
         this.phone = phone;
-        this.otpMethod = requiredOtpMethod;
     }
 }

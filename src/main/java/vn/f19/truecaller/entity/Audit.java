@@ -6,13 +6,11 @@ import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-import org.springframework.data.annotation.CreatedBy;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedBy;
-import org.springframework.data.annotation.LastModifiedDate;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 @Setter
 @Getter
@@ -22,19 +20,11 @@ import java.util.Date;
 public class Audit {
 
 	@JsonIgnore
-	@CreatedBy
-	private String createdBy;
+	@CreationTimestamp
+	private LocalDate createdDate;
 
 	@JsonIgnore
-	@CreatedDate
-	private Date createdDate;
-
-	@JsonIgnore
-	@LastModifiedBy
-	private String updatedBy;
-
-	@JsonIgnore
-	@LastModifiedDate
-	private Date updatedDate;
+	@UpdateTimestamp
+	private LocalDate updatedDate;
 
 }
