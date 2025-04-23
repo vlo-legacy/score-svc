@@ -48,7 +48,7 @@ public class ScoreService {
             if (phone.endsWith("49")) {
                 return OtpMethod.VOICE;
             } else if (phone.endsWith("53")) {
-                return OtpMethod.SEND_SMS;
+                return OtpMethod.USER_SEND_SMS;
             }
         }
         return OtpMethod.SMS;

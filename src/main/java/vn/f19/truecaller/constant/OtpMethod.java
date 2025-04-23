@@ -7,6 +7,6 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum OtpMethod {
 
-    SMS, VOICE, SEND_SMS
+    SMS, VOICE, USER_SEND_SMS
 
 }
