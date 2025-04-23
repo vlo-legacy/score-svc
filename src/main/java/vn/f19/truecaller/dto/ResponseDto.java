@@ -1,4 +1,4 @@
-package vn.f19.contrast.dto;
+package vn.f19.truecaller.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

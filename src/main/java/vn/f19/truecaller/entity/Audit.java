@@ -1,4 +1,4 @@
-package vn.f19.contrast.entity;
+package vn.f19.truecaller.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.EntityListeners;

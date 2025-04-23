@@ -1,4 +1,4 @@
-package vn.f19.contrast.exception;
+package vn.f19.truecaller.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

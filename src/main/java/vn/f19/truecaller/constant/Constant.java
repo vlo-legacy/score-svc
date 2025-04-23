@@ -1,4 +1,4 @@
-package vn.f19.contrast.constant;
+package vn.f19.truecaller.constant;
 
 import java.time.format.DateTimeFormatter;
 

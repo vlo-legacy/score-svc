@@ -1,4 +1,4 @@
-package vn.f19.contrast.config;
+package vn.f19.truecaller.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

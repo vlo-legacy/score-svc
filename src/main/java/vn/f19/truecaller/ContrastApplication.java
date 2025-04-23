@@ -1,4 +1,4 @@
-package vn.f19.contrast;
+package vn.f19.truecaller;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

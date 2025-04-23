@@ -1,9 +1,9 @@
-package vn.f19.contrast.service.impl;
+package vn.f19.truecaller.service.impl;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-import vn.f19.contrast.service.IAuthenticationFacade;
+import vn.f19.truecaller.service.IAuthenticationFacade;
 
 @Component
 public class AuthenticationFacadeImpl implements IAuthenticationFacade {
