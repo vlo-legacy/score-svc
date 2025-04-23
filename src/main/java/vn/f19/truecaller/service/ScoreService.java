@@ -23,16 +23,16 @@ public class ScoreService {
     private final AmqpTemplate amqpTemplate;
 
     @Transactional
-    public ResponseDto getScore(@Valid PhoneReqDto dto) {
-        Optional<Score> score = repository.findByPhone(dto.getPhone());
+    public ResponseDto getScore(String phone) {
+        Optional<Score> score = repository.findByPhone(phone);
         OtpMethod requiredOtpMethod = score.map(Score::getOtpMethod)
                 .orElse(OtpMethod.SMS);
         if (score.isEmpty()) {
-            Score newScore = new Score(dto.getPhone(), requiredOtpMethod);
+            Score newScore = new Score(phone, requiredOtpMethod);
             repository.save(newScore);
         }
         amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.ROUTING_KEY,
-                new OtpEvent(dto.getPhone(), requiredOtpMethod));
+                new OtpEvent(phone, requiredOtpMethod));
         return new ResponseDto(requiredOtpMethod);
     }
 }
