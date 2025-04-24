@@ -11,4 +11,5 @@ import vn.f19.truecaller.constant.OtpMethod;
 public class OtpEvent {
     private String phone;
     private OtpMethod otpMethod;
+    private Integer retryCount;
 }

@@ -34,11 +34,19 @@ public class ScoreService {
                                 .orElse(SpamLevel.NORMAL)
                                 .getOtpMethod())
                 .orElse(this.getDefaultOtpMethod(phone));
+        if (retryCount > 2) {
+            requiredOtpMethod = OtpMethod.USER_SEND_SMS;
+        }
         Score saveScore = score.orElse(new Score(phone));
-        saveScore.setScore(saveScore.getScore() - (retryCount * 20));
+        double calScore = saveScore.getScore() - (retryCount * 20);
+        saveScore.setScore(calScore);
+        saveScore.setLevel(Arrays.stream(SpamLevel.values())
+                .filter(el -> el.getMinScore() > calScore)
+                .findFirst()
+                .orElse(SpamLevel.NORMAL).getLevel());
         repository.save(saveScore);
         amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.ROUTING_KEY,
-                new OtpEvent(phone, requiredOtpMethod));
+                new OtpEvent(phone, requiredOtpMethod, retryCount));
         return new ResponseDto(requiredOtpMethod);
     }
 
