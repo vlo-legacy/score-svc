@@ -7,6 +7,7 @@ import org.springframework.amqp.core.AmqpTemplate;
 import org.springframework.stereotype.Service;
 import vn.f19.truecaller.config.RabbitMQConfig;
 import vn.f19.truecaller.constant.OtpMethod;
+import vn.f19.truecaller.constant.OtpStep;
 import vn.f19.truecaller.constant.SpamLevel;
 import vn.f19.truecaller.dto.OtpEvent;
 import vn.f19.truecaller.dto.ResponseDto;
@@ -24,7 +25,7 @@ public class ScoreService {
     private final AmqpTemplate amqpTemplate;
 
     @Transactional
-    public ResponseDto getScore(String phone) {
+    public ResponseDto getScore(String phone, OtpStep step, Integer retryCount) {
         Optional<Score> score = repository.findByPhone(phone);
         OtpMethod requiredOtpMethod = score.map(e ->
                         Arrays.stream(SpamLevel.values())
@@ -33,10 +34,9 @@ public class ScoreService {
                                 .orElse(SpamLevel.NORMAL)
                                 .getOtpMethod())
                 .orElse(this.getDefaultOtpMethod(phone));
-        if (score.isEmpty()) {
-            Score newScore = new Score(phone);
-            repository.save(newScore);
-        }
+        Score saveScore = score.orElse(new Score(phone));
+        saveScore.setScore(saveScore.getScore() - (retryCount * 20));
+        repository.save(saveScore);
         amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.ROUTING_KEY,
                 new OtpEvent(phone, requiredOtpMethod));
         return new ResponseDto(requiredOtpMethod);
