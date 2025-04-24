@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import vn.f19.truecaller.constant.OtpStep;
 import vn.f19.truecaller.dto.ResponseDto;
 import vn.f19.truecaller.service.ScoreService;
 
@@ -28,7 +29,10 @@ public class ScoreController {
                                                 @Pattern(
                                                         regexp = "^(0|\\+84)(3[2-9]|5[6|8|9]|7[0|6-9]|8[1-6|8|9]|9[0-9])\\d{7}$",
                                                         message = "Số điện thoại không hợp lệ"
-                                                ) String phone) {
-        return ResponseEntity.ok(service.getScore(phone));
+                                                ) String phone,
+                                                @RequestParam OtpStep step,
+                                                @RequestParam Integer retryCount
+                                                ) {
+        return ResponseEntity.ok(service.getScore(phone, step, retryCount));
     }
 }
