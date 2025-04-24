@@ -7,9 +7,10 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum SpamLevel {
 
-    NORMAL(0, OtpMethod.SMS), MID(1, OtpMethod.VOICE), HIGH(2, OtpMethod.USER_SEND_SMS);
+    NORMAL(0, OtpMethod.SMS, 70), MID(1, OtpMethod.VOICE, 40), HIGH(2, OtpMethod.USER_SEND_SMS, 0);
 
     private final int level;
     private final OtpMethod otpMethod;
+    private final int minScore;
 
 }
