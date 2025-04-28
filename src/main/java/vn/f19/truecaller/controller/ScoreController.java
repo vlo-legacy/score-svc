@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import vn.f19.truecaller.constant.OtpStep;
 import vn.f19.truecaller.dto.ResponseDto;
+import vn.f19.truecaller.dto.req.PhoneReqDto;
 import vn.f19.truecaller.service.ScoreService;
 
 @RestController
@@ -30,9 +31,11 @@ public class ScoreController {
                                                         regexp = "^(0|\\+84)(3[2-9]|5[6|8|9]|7[0|6-9]|8[1-6|8|9]|9[0-9])\\d{7}$",
                                                         message = "Số điện thoại không hợp lệ"
                                                 ) String phone,
+                                                @RequestParam(required = false)
+                                                @Size(max = 200, message = "Họ tên không được dài quá 200 ký tự") String fullName,
                                                 @RequestParam OtpStep step,
                                                 @RequestParam Integer retryCount
                                                 ) {
-        return ResponseEntity.ok(service.getScore(phone, step, retryCount));
+        return ResponseEntity.ok(service.getScore(new PhoneReqDto(phone, fullName), step, retryCount));
     }
 }

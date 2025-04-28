@@ -5,9 +5,11 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @AllArgsConstructor
+@NoArgsConstructor
 public class PhoneReqDto {
 
     @NotBlank(message = "Số điện thoại không được để trống")
@@ -17,4 +19,7 @@ public class PhoneReqDto {
             message = "Số điện thoại không hợp lệ"
     )
     private String phone;
+
+    private String fullName;
+
 }
