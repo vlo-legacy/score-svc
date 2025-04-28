@@ -9,23 +9,36 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitMQConfig {
 
-    public static final String QUEUE_NAME = "otp-queue";
-    public static final String EXCHANGE_NAME = "otp-exchange";
-    public static final String ROUTING_KEY = "otp.send";
+    public static final String EXCHANGE_NAME = "user_events_exchange";
+    public static final String OTP_QUEUE = "otp_queue";
+    public static final String SCORE_QUEUE = "score_queue";
+
+    public static final String OTP_ROUTING_KEY = "otp";
+    public static final String SCORE_ROUTING_KEY = "score";
 
     @Bean
-    public Queue queue() {
-        return new Queue(QUEUE_NAME, false);
+    public DirectExchange userEventsExchange() {
+        return new DirectExchange(EXCHANGE_NAME, true, false);
     }
 
     @Bean
-    public DirectExchange exchange() {
-        return new DirectExchange(EXCHANGE_NAME);
+    public Queue otpQueue() {
+        return new Queue(OTP_QUEUE, true);
     }
 
     @Bean
-    public Binding binding(Queue queue, DirectExchange exchange) {
-        return BindingBuilder.bind(queue).to(exchange).with(ROUTING_KEY);
+    public Queue scoreQueue() {
+        return new Queue(SCORE_QUEUE, true);
+    }
+
+    @Bean
+    public Binding otpBinding(Queue otpQueue, DirectExchange userEventsExchange) {
+        return BindingBuilder.bind(otpQueue).to(userEventsExchange).with(OTP_ROUTING_KEY);
+    }
+
+    @Bean
+    public Binding scoreBinding(Queue scoreQueue, DirectExchange userEventsExchange) {
+        return BindingBuilder.bind(scoreQueue).to(userEventsExchange).with(SCORE_ROUTING_KEY);
     }
 
     @Bean

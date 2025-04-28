@@ -1,0 +1,28 @@
+package vn.f19.truecaller.listener;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.stereotype.Component;
+import vn.f19.truecaller.dto.ScoreEvent;
+import vn.f19.truecaller.service.ScoreService;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class CoreConsumer {
+
+    private final ScoreService service;
+
+    @RabbitListener(queues = "score_queue")
+    public void handleScoreEvent(ScoreEvent event) {
+        log.info("Received score event: {}", event);
+        try {
+            service.sendReqScore(event);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            throw new RuntimeException(e);
+        }
+    }
+
+}
