@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
+import vn.f19.truecaller.config.RabbitMQConfig;
 import vn.f19.truecaller.dto.ScoreEvent;
 import vn.f19.truecaller.service.ScoreService;
 
@@ -14,7 +15,7 @@ public class CoreConsumer {
 
     private final ScoreService service;
 
-    @RabbitListener(queues = "score_queue")
+    @RabbitListener(queues = RabbitMQConfig.SCORE_QUEUE)
     public void handleScoreEvent(ScoreEvent event) {
         log.info("Received score event: {}", event);
         try {
