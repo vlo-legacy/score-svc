@@ -125,7 +125,7 @@ public class ScoreService {
         repository.save(saveScore);
 
         amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.OTP_ROUTING_KEY,
-                new OtpEvent(dto.getPhone(), requiredOtpMethod, 0));
+                new OtpEvent(dto.getPhone(), requiredOtpMethod.name(), 0));
 //        }
         return new ResponseDto("OK");
     }

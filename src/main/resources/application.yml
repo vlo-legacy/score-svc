@@ -64,5 +64,5 @@ services:
   #    url: htpp://localhost:8080
 
   score-provider:
-#    url: http://localhost:8082
-    url: http://192.168.24.101:8603
+    url: http://localhost:8082
+#    url: http://192.168.24.101:8603
