@@ -1,4 +1,4 @@
-package vn.f19.truecaller.app.client;
+package vn.f19.truecaller.fw.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

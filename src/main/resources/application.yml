@@ -38,7 +38,7 @@ spring:
 security:
   authentication:
     unsecure:
-      paths: /v1/**, /swagger-ui/**
+      paths: /v1/**, /swagger-ui/**, /actuator/**
   authorization:
     url: http://192.168.24.101:8081/realms/contrast/protocol/openid-connect/auth
 springdoc:
@@ -53,6 +53,27 @@ keycloak:
   clientSecret: uLW1MBZ8qpFLImWnezc2Y99cwuvslGDE
   grant-type: password
   max-concurent-sessions: 5
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, metrics, prometheus
+  endpoint:
+    health:
+      show-details: always
+    prometheus:
+      access: unrestricted
+  health:
+    ssl:
+      enabled: false
+    ping:
+      enabled: false
+    diskspace:
+      enabled: false
+    rabbit:
+      enabled: true
 
 app:
   email:
