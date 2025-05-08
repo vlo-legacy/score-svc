@@ -5,21 +5,20 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.amqp.core.AmqpTemplate;
 import org.springframework.stereotype.Service;
-import vn.f19.truecaller.fw.config.RabbitMQConfig;
+import vn.f19.truecaller.app.client.scoreprovider.ScoreProviderService;
 import vn.f19.truecaller.app.common.enums.OtpMethod;
-import vn.f19.truecaller.app.common.enums.OtpStep;
 import vn.f19.truecaller.app.common.enums.ScoreTransactionStatus;
 import vn.f19.truecaller.app.common.enums.SpamLevel;
 import vn.f19.truecaller.app.domain.dto.OtpEvent;
-import vn.f19.truecaller.fw.web.rest.base.ResponseDto;
+import vn.f19.truecaller.app.domain.dto.ScoreDto;
 import vn.f19.truecaller.app.domain.dto.ScoreEvent;
-import vn.f19.truecaller.app.domain.payload.request.PhoneReqDto;
-import vn.f19.truecaller.app.domain.payload.request.ScoreProviderReqDto;
 import vn.f19.truecaller.app.domain.entity.Score;
 import vn.f19.truecaller.app.domain.entity.ScoreTransaction;
-import vn.f19.truecaller.fw.web.rest.errors.ResourceNotFoundException;
+import vn.f19.truecaller.app.domain.payload.request.ScoreProviderRequest;
 import vn.f19.truecaller.app.repository.ScoreRepository;
 import vn.f19.truecaller.app.repository.ScoreTransactionRepository;
+import vn.f19.truecaller.fw.config.RabbitMQConfig;
+import vn.f19.truecaller.fw.web.rest.error.NotFoundException;
 
 import java.util.Arrays;
 import java.util.Optional;
@@ -35,9 +34,9 @@ public class ScoreService {
     private final AmqpTemplate amqpTemplate;
 
     @Transactional
-    public ResponseDto getScore(PhoneReqDto phoneReqDto, OtpStep step, Integer retryCount) {
-        String phone = phoneReqDto.getPhone();
-        String fullName = phoneReqDto.getFullName();
+    public OtpMethod getScore(ScoreDto scoreDto) {
+        String phone = scoreDto.getPhoneRequest().getPhone();
+        String fullName = scoreDto.getPhoneRequest().getFullName();
         String transactionId = UUID.randomUUID().toString();
 
         amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.SCORE_ROUTING_KEY,
@@ -51,7 +50,7 @@ public class ScoreService {
                                 .orElse(SpamLevel.NORMAL)
                                 .getOtpMethod())
                 .orElse(this.getDefaultOtpMethod(phone));
-        if (retryCount > 2) {
+        if (scoreDto.getRetryCount() > 2) {
             requiredOtpMethod = OtpMethod.USER_SEND_SMS;
         }
 
@@ -72,7 +71,7 @@ public class ScoreService {
 
 //        amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.ROUTING_KEY,
 //                new OtpEvent(phone, requiredOtpMethod, retryCount));
-        return new ResponseDto(requiredOtpMethod);
+        return requiredOtpMethod;
     }
 
     private OtpMethod getDefaultOtpMethod(String phone) {
@@ -97,9 +96,9 @@ public class ScoreService {
         new Thread(() -> scoreProviderService.getScore(event)).start();
     }
 
-    public ResponseDto receiveScore(ScoreProviderReqDto dto) {
+    public String receiveScore(ScoreProviderRequest dto) {
         ScoreTransaction scoreTransaction = transactionRepository.findByTransactionId(dto.getTransactionId())
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy transactionId!"));
+                .orElseThrow(() -> new NotFoundException("Not found transactionId"));
 //        if (!ScoreTransactionStatus.RECEIVED.equals(scoreTransaction.getStatus())) {
         scoreTransaction.setScore(dto.getScore());
         scoreTransaction.setLevel(dto.getLevel());
@@ -127,6 +126,6 @@ public class ScoreService {
         amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.OTP_ROUTING_KEY,
                 new OtpEvent(dto.getPhone(), requiredOtpMethod.name(), 0));
 //        }
-        return new ResponseDto("OK");
+        return "OK";
     }
 }

@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 @Builder
-public class ScoreProviderReqDto extends PhoneReqDto {
+public class ScoreProviderRequest extends PhoneRequest {
 
     @NotBlank(message = "Mã giao dịch không được để trống")
     private String transactionId;
