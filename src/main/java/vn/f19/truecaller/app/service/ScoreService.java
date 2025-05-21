@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.amqp.core.AmqpTemplate;
 import org.springframework.stereotype.Service;
-import vn.f19.truecaller.app.client.RabbitMQConfig;
+import vn.f19.truecaller.fw.config.RabbitMQConfig;
 import vn.f19.truecaller.app.common.enums.OtpMethod;
 import vn.f19.truecaller.app.common.enums.OtpStep;
 import vn.f19.truecaller.app.common.enums.ScoreTransactionStatus;

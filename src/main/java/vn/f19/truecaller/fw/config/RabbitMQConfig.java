@@ -1,4 +1,4 @@
-package vn.f19.truecaller.app.client;
+package vn.f19.truecaller.fw.config;
 
 import org.springframework.amqp.core.*;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
