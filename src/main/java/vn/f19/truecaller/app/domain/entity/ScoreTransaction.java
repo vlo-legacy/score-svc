@@ -25,7 +25,7 @@ public class ScoreTransaction extends Audit {
     @Column(name = "phone", nullable = false, updatable = false, length = 12)
     private String phone;
 
-    @Column(name = "full_name", nullable = false, updatable = false)
+    @Column(name = "full_name", updatable = false)
     private String fullName;
 
     private Double score;
