@@ -1,10 +1,10 @@
-package vn.f19.truecaller.app.service;
+package vn.f19.truecaller.app.client.scoreprovider;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
-import vn.f19.truecaller.fw.web.rest.base.ResponseDto;
 import vn.f19.truecaller.app.domain.dto.ScoreEvent;
+import vn.f19.truecaller.fw.web.rest.base.BaseResponse;
 
 @Slf4j
 @Service
@@ -25,7 +25,7 @@ public class ScoreProviderService {
                 )
                 .bodyValue(scoreEvent)
                 .retrieve()
-                .bodyToMono(ResponseDto.class)
+                .bodyToMono(BaseResponse.class)
                 .block();
     }
 }

@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class PhoneReqDto {
+public class PhoneRequest {
 
     @NotBlank(message = "Số điện thoại không được để trống")
     @Size(max = 12, message = "Số điện thoại không được dài quá 12 ký tự")

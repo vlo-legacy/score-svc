@@ -1,20 +1,21 @@
 package vn.f19.truecaller.app.controller.v1;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import vn.f19.truecaller.app.common.contraints.phonenumber.PhoneNumberConstraint;
 import vn.f19.truecaller.app.common.enums.OtpStep;
-import vn.f19.truecaller.fw.web.rest.base.ResponseDto;
-import vn.f19.truecaller.app.domain.payload.request.PhoneReqDto;
+import vn.f19.truecaller.app.domain.dto.ScoreDto;
+import vn.f19.truecaller.app.domain.payload.request.PhoneRequest;
 import vn.f19.truecaller.app.service.ScoreService;
+import vn.f19.truecaller.fw.web.rest.base.BaseResponse;
 
+@Slf4j
 @RestController
 @RequestMapping("/v1/scores")
 @RequiredArgsConstructor
@@ -24,18 +25,17 @@ public class ScoreController {
     private final ScoreService service;
 
     @GetMapping
-    public ResponseEntity<ResponseDto> getScore(@RequestParam
-                                                @NotBlank(message = "Số điện thoại không được để trống")
-                                                @Size(max = 12, message = "Số điện thoại không được dài quá 12 ký tự")
-                                                @Pattern(
-                                                        regexp = "^(0|\\+84)(3[2-9]|5[6|8|9]|7[0|6-9]|8[1-6|8|9]|9[0-9])\\d{7}$",
-                                                        message = "Số điện thoại không hợp lệ"
-                                                ) String phone,
-                                                @RequestParam(required = false)
-                                                @Size(max = 200, message = "Họ tên không được dài quá 200 ký tự") String fullName,
-                                                @RequestParam OtpStep step,
-                                                @RequestParam Integer retryCount
-                                                ) {
-        return ResponseEntity.ok(service.getScore(new PhoneReqDto(phone, fullName), step, retryCount));
+    public BaseResponse<?> getScore(@RequestParam
+                                    @PhoneNumberConstraint String phone,
+                                    @RequestParam(required = false)
+                                    @Size(max = 200) String fullName,
+                                    @RequestParam OtpStep step,
+                                    @RequestParam Integer retryCount
+    ) {
+        ScoreDto scoreDto = new ScoreDto(new PhoneRequest(phone, fullName), step, retryCount);
+        log.info("Request POST /scores: {}", scoreDto);
+        var response = service.getScore(scoreDto);
+        log.info("Response POST /scores: {}", response);
+        return BaseResponse.ok(response);
     }
 }

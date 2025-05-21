@@ -1,4 +1,4 @@
-package vn.f19.truecaller.app.client.score;
+package vn.f19.truecaller.app.client.rabbit;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,7 +11,7 @@ import vn.f19.truecaller.app.service.ScoreService;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class CoreConsumer {
+public class ScoreConsumer {
 
     private final ScoreService service;
 
