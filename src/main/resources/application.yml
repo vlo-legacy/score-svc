@@ -2,13 +2,13 @@ server:
   port: 8082
 spring:
   kafka:
-    bootstrap-servers: 103.17.140.141:9092
-    topic-log: log
-    topic-mail: mail
+    bootstrap-servers: 192.168.24.101:9092
     producer:
       retries: 3
       batch-size: 16384
       buffer-memory: 33554432
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
   rabbitmq:
     host: 192.168.24.101
     port: 5672
@@ -87,3 +87,7 @@ services:
   score-provider:
 #    url: http://localhost:8082
     url: http://192.168.24.101:8603
+
+kafka:
+  topic:
+    action-log: True-Action-Log

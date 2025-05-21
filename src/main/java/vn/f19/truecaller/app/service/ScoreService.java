@@ -2,14 +2,11 @@ package vn.f19.truecaller.app.service;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.amqp.core.AmqpTemplate;
 import org.springframework.stereotype.Service;
 import vn.f19.truecaller.app.client.scoreprovider.ScoreProviderService;
-import vn.f19.truecaller.app.domain.payload.request.OtpCheckRequest;
-import vn.f19.truecaller.app.domain.payload.request.PhoneRequest;
-import vn.f19.truecaller.app.domain.payload.request.ScoreProviderRequest;
-import vn.f19.truecaller.fw.config.RabbitMQConfig;
 import vn.f19.truecaller.app.common.enums.OtpMethod;
 import vn.f19.truecaller.app.common.enums.OtpStep;
 import vn.f19.truecaller.app.common.enums.ScoreTransactionStatus;
@@ -18,14 +15,19 @@ import vn.f19.truecaller.app.domain.dto.OtpEvent;
 import vn.f19.truecaller.app.domain.dto.ScoreEvent;
 import vn.f19.truecaller.app.domain.entity.Score;
 import vn.f19.truecaller.app.domain.entity.ScoreTransaction;
-import vn.f19.truecaller.fw.web.rest.error.NotFoundException;
+import vn.f19.truecaller.app.domain.payload.request.OtpCheckRequest;
+import vn.f19.truecaller.app.domain.payload.request.PhoneRequest;
+import vn.f19.truecaller.app.domain.payload.request.ScoreProviderRequest;
 import vn.f19.truecaller.app.repository.ScoreRepository;
 import vn.f19.truecaller.app.repository.ScoreTransactionRepository;
+import vn.f19.truecaller.fw.config.RabbitMQConfig;
+import vn.f19.truecaller.fw.web.rest.error.NotFoundException;
 
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ScoreService {
@@ -156,6 +158,7 @@ public class ScoreService {
 
         amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.SCORE_ROUTING_KEY,
                 new ScoreEvent(phone, fullName, transactionId));
+
         return requiredOtpMethod;
     }
 }
