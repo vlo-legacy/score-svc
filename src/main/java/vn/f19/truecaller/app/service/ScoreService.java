@@ -11,6 +11,7 @@ import vn.f19.truecaller.app.common.enums.OtpMethod;
 import vn.f19.truecaller.app.common.enums.OtpStep;
 import vn.f19.truecaller.app.common.enums.ScoreTransactionStatus;
 import vn.f19.truecaller.app.common.enums.SpamLevel;
+import vn.f19.truecaller.app.domain.dto.OtpDto;
 import vn.f19.truecaller.app.domain.dto.OtpEvent;
 import vn.f19.truecaller.app.domain.dto.ScoreEvent;
 import vn.f19.truecaller.app.domain.entity.Score;
@@ -36,6 +37,35 @@ public class ScoreService {
     private final ScoreTransactionRepository transactionRepository;
     private final ScoreProviderService scoreProviderService;
     private final AmqpTemplate amqpTemplate;
+
+    public OtpDto checkOtp(OtpCheckRequest dto) {
+        String phone = dto.getPhone();
+        String fullName = null;
+        String transactionId = UUID.randomUUID().toString();
+
+        Optional<Score> score = repository.findByPhone(phone);
+        OtpMethod requiredOtpMethod = score.map(e ->
+                        Arrays.stream(SpamLevel.values())
+                                .filter(el -> el.getLevel() == e.getLevel())
+                                .findFirst()
+                                .orElse(SpamLevel.NORMAL)
+                                .getOtpMethod())
+                .orElse(this.getDefaultOtpMethod(phone));
+        if (dto.getRetryCount() > 2) {
+            requiredOtpMethod = OtpMethod.USER_SEND_SMS;
+        }
+
+        ScoreTransaction scoreTransaction = new ScoreTransaction();
+        scoreTransaction.setPhone(phone);
+        scoreTransaction.setFullName(fullName);
+        scoreTransaction.setTransactionId(transactionId);
+        transactionRepository.save(scoreTransaction);
+
+        amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.SCORE_ROUTING_KEY,
+                new ScoreEvent(phone, fullName, transactionId));
+
+        return OtpDto.builder().otpMethod(requiredOtpMethod).transactionId(transactionId).build();
+    }
 
     @Transactional
     public OtpMethod getScore(PhoneRequest phoneReqDto, OtpStep step, Integer retryCount) {
@@ -128,37 +158,8 @@ public class ScoreService {
         repository.save(saveScore);
 
         amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.OTP_ROUTING_KEY,
-                new OtpEvent(dto.getPhone(), requiredOtpMethod.name(), 0));
+                new OtpEvent(dto.getPhone(), null, requiredOtpMethod.name(), 0, dto.getTransactionId()));
 //        }
         return "OK";
-    }
-
-    public OtpMethod checkOtp(OtpCheckRequest dto) {
-        String phone = dto.getPhone();
-        String fullName = null;
-        String transactionId = UUID.randomUUID().toString();
-
-        Optional<Score> score = repository.findByPhone(phone);
-        OtpMethod requiredOtpMethod = score.map(e ->
-                        Arrays.stream(SpamLevel.values())
-                                .filter(el -> el.getLevel() == e.getLevel())
-                                .findFirst()
-                                .orElse(SpamLevel.NORMAL)
-                                .getOtpMethod())
-                .orElse(this.getDefaultOtpMethod(phone));
-        if (dto.getRetryCount() > 2) {
-            requiredOtpMethod = OtpMethod.USER_SEND_SMS;
-        }
-
-        ScoreTransaction scoreTransaction = new ScoreTransaction();
-        scoreTransaction.setPhone(phone);
-        scoreTransaction.setFullName(fullName);
-        scoreTransaction.setTransactionId(transactionId);
-        transactionRepository.save(scoreTransaction);
-
-        amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.SCORE_ROUTING_KEY,
-                new ScoreEvent(phone, fullName, transactionId));
-
-        return requiredOtpMethod;
     }
 }
