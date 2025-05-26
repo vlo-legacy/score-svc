@@ -1,6 +1,7 @@
 package vn.f19.truecaller.fw.web.rest.base;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -9,16 +10,19 @@ import java.io.Serializable;
 
 @Data
 @NoArgsConstructor
+@AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class BaseResponse<T> implements Serializable {
     private T data;
     private int code;
     private String message;
+    private boolean success;
 
     public BaseResponse(T data, int code, String message) {
         this.data = data;
         this.code = code;
         this.message = message;
+        this.success = code == HttpStatus.OK.value();
     }
 
     public static <T> BaseResponse<T> ok() {
@@ -53,7 +57,15 @@ public class BaseResponse<T> implements Serializable {
         return new BaseResponse<>(data, HttpStatus.INTERNAL_SERVER_ERROR.value(), message);
     }
 
+    public static <T> BaseResponse<T> error(String message) {
+        return new BaseResponse<>(null, HttpStatus.BAD_REQUEST.value(), message);
+    }
+
     public static <T> BaseResponse<T> error(T data, int code, String message) {
         return new BaseResponse<>(data, code, message);
+    }
+
+    public boolean isSuccess() {
+        return success;
     }
 }
