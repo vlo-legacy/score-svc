@@ -91,20 +91,20 @@ public class ScoreService {
         scoreTransaction.setTransactionId(transactionId);
         transactionRepository.save(scoreTransaction);
 
+        // Send score calculation request
         amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.SCORE_ROUTING_KEY,
                 new ScoreEvent(phone, fullName, transactionId));
 
-//        Score saveScore = score.orElse(new Score(phone));
-//        double calScore = saveScore.getScore() - (retryCount * 20);
-//        saveScore.setScore(calScore);
-//        saveScore.setLevel(Arrays.stream(SpamLevel.values())
-//                .filter(el -> el.getMinScore() > calScore)
-//                .findFirst()
-//                .orElse(SpamLevel.NORMAL).getLevel());
-//        repository.save(saveScore);
+        // First, create OTP
+        OtpEvent createOtpEvent = new OtpEvent(
+                phoneReqDto.getPhone(),
+                step,
+                null,  // No OTP method needed for creation
+                retryCount,
+                transactionId
+        );
+        amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.USER_OTP_CREATE, createOtpEvent);
 
-//        amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.ROUTING_KEY,
-//                new OtpEvent(phone, requiredOtpMethod, retryCount));
         return requiredOtpMethod;
     }
 
@@ -121,19 +121,20 @@ public class ScoreService {
     }
 
     public void sendReqScore(ScoreEvent event) throws InterruptedException {
-        ScoreTransaction scoreTransaction = transactionRepository.findByTransactionId(event.getTransactionId()).orElse(null);
-        if (scoreTransaction != null) {
-            scoreTransaction.setStatus(ScoreTransactionStatus.SENT);
-            transactionRepository.save(scoreTransaction);
-        }
+        ScoreTransaction scoreTransaction = transactionRepository.findByTransactionId(event.getTransactionId())
+                .orElseThrow(() -> new NotFoundException("Transaction not found"));
+
+        scoreTransaction.setStatus(ScoreTransactionStatus.SENT);
+        transactionRepository.save(scoreTransaction);
+
         Thread.sleep(1000);
         new Thread(() -> scoreProviderService.getScore(event)).start();
     }
 
     public String receiveScore(ScoreProviderRequest dto) {
         ScoreTransaction scoreTransaction = transactionRepository.findByTransactionId(dto.getTransactionId())
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy transactionId!"));
-//        if (!ScoreTransactionStatus.RECEIVED.equals(scoreTransaction.getStatus())) {
+                .orElseThrow(() -> new NotFoundException("Transaction not found"));
+
         scoreTransaction.setScore(dto.getScore());
         scoreTransaction.setLevel(dto.getLevel());
         scoreTransaction.setStatus(ScoreTransactionStatus.RECEIVED);
@@ -157,9 +158,16 @@ public class ScoreService {
                 .orElse(SpamLevel.NORMAL).getLevel());
         repository.save(saveScore);
 
-        amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.OTP_ROUTING_KEY,
-                new OtpEvent(dto.getPhone(), null, requiredOtpMethod.name(), 0, dto.getTransactionId()));
-//        }
+        // Then, send OTP to user
+        OtpEvent sendOtpEvent = new OtpEvent(
+                dto.getPhone(),
+                null,
+                requiredOtpMethod.name(),
+                0,
+                dto.getTransactionId()
+        );
+        amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.USER_OTP_SEND, sendOtpEvent);
+
         return "OK";
     }
 }
