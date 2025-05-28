@@ -53,7 +53,11 @@ public class ScoreController {
     })
     @PostMapping("/calculate")
     public BaseResponse<?> getScore(@Valid @RequestBody ScoreRequest request) {
-        return BaseResponse.ok(service.getScore(new PhoneRequest(request.getPhone(), null), request.getStep(), request.getRetryCount()));
+        PhoneRequest phoneRequest = new PhoneRequest();
+        phoneRequest.setPhone(request.getPhone());
+        phoneRequest.setTransactionId(request.getTransactionId());
+        phoneRequest.setStep(request.getStep());
+        return BaseResponse.ok(service.getScore(phoneRequest, request.getStep(), request.getRetryCount()));
     }
 
 }

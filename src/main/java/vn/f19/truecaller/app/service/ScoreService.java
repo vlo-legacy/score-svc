@@ -35,7 +35,6 @@ public class ScoreService {
     @Transactional
     public BaseResponse<Boolean> getScore(PhoneRequest phoneReqDto, OtpStep step, Integer retryCount) {
         String phone = phoneReqDto.getPhone();
-        String transactionId = UUID.randomUUID().toString();
         if (retryCount == null) {
             retryCount = 0;
         }
@@ -43,18 +42,18 @@ public class ScoreService {
         // Create transaction
         ScoreTransaction scoreTransaction = new ScoreTransaction();
         scoreTransaction.setPhone(phone);
-        scoreTransaction.setTransactionId(transactionId);
+        scoreTransaction.setTransactionId(phoneReqDto.getTransactionId());
         transactionRepository.save(scoreTransaction);
 
         // Send score calculation request
         amqpTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.SCORE_ROUTING_KEY,
-                new ScoreEvent(phone, transactionId, step, retryCount));
+                new ScoreEvent(phone, phoneReqDto.getTransactionId(), step, retryCount));
 
         // Create OTP required event
         OtpRequiredEvent otpEvent = new OtpRequiredEvent(
                 phone,
                 null,
-                transactionId,
+                phoneReqDto.getTransactionId(),
                 step,
                 null, // OTP method will be determined after score calculation
                 retryCount

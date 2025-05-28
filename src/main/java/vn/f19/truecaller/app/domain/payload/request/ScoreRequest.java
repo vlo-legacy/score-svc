@@ -17,4 +17,7 @@ public class ScoreRequest {
     private OtpStep step;
     
     private Integer retryCount = 0;
+
+    @NotNull(message = "Transaction ID cannot be null")
+    private String transactionId;
 } 
