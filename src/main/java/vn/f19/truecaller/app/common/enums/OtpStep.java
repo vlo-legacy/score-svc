@@ -7,6 +7,6 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum OtpStep {
 
-    REGISTER, LOGIN, RETRY_REGISTER, RETRY_LOGIN
+    REGISTER, COMPLETING, LOGIN, RETRY
 
 }
