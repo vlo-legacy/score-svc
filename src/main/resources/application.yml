@@ -15,7 +15,7 @@ spring:
     username: admin
     password: admin
   datasource:
-    url: jdbc:postgresql://192.168.24.101:5432/true_score
+    url: jdbc:postgresql://192.168.24.101:5432/vlo_score
     username: postgres
     password: Haha123
   security:
